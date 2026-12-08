@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+tasks.json
+tasks.json.bak
+.venv/
+venv/
+.vscode/
