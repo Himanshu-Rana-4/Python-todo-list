@@ -91,6 +91,18 @@ def delete_task(tasks, task_id):
     return task
 
 
+def edit_task(tasks, task_id, new_title):
+    """Change the title of an existing task and return the task."""
+    task = find_task(tasks, task_id)
+    new_title = new_title.strip()
+    if not new_title:
+        raise ValueError("Task title cannot be empty.")
+    task["title"] = new_title
+    return task
+
+
+
+
 # ---------------------------------------------------------------
 # User interface: the only part that uses input() and print().
 # ---------------------------------------------------------------
@@ -164,6 +176,30 @@ def handle_delete(tasks):
         print(f"Deleted: {task['title']}")
 
 
+def handle_edit(tasks):
+    if not tasks:
+        print("No tasks found.")
+        return
+    show_tasks(tasks)
+    try:
+        task_id = ask_task_id(tasks, "Enter task number to edit: ")
+    except ValueError:
+        print("Please enter a valid number.")
+        return
+    except TaskNotFoundError as error:
+        print(error)
+        return
+    new_title = input("Enter new task title: ")
+    try:
+        task = edit_task(tasks, task_id, new_title)
+    except (ValueError, TaskNotFoundError) as error:
+        print(error)
+    else:
+        save_tasks(tasks)
+        print(f"Updated: {task['title']}")
+
+
+
 def main():
     try:
         tasks = load_tasks()
@@ -178,7 +214,8 @@ def main():
         print("2. View tasks")
         print("3. Complete task")
         print("4. Delete task")
-        print("5. Exit")
+        print("5. Edit task")
+        print("6. Exit")
 
         choice = input("Choose an option: ").strip()
 
@@ -191,11 +228,12 @@ def main():
         elif choice == "4":
             handle_delete(tasks)
         elif choice == "5":
+            handle_edit(tasks)
+        elif choice == "6":
             print("Your tasks are saved.")
             break
         else:
             print("Invalid choice. Try again.")
-
 
 if __name__ == "__main__":
     main()
